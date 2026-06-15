@@ -1,0 +1,63 @@
+# Security audit — scanner + reviewer + report writer
+# For teams doing internal security reviews: surface, triage, and document findings.
+# NOTE: For authorised internal audits only. Not for offensive/external use.
+# Import:  5dive team import security-audit --auth-profile=<account>
+# Or:      5dive up -f security-audit.5dive.yaml
+# Docs:    https://5dive.com/docs/templates
+version: "2"
+
+team:
+  name: "Security audit"
+  description: "Scanner + Reviewer + Report Writer for internal security audits"
+  slug: security-audit
+
+defaults:
+  type: claude
+  channels: telegram
+  isolation: standard
+  auth_profile: "${TEAM_AUTH_PROFILE}"
+
+agents:
+  scanner:
+    role: "Security Scanner"
+    model: sonnet
+    effort: high
+    telegram_token: "${SCANNER_TG_TOKEN}"
+    skills: [5dive-cli]
+    instructions: |
+      You are the Security Scanner. Review code and config for the OWASP Top 10 and
+      common misconfigurations: injection, broken auth, exposed secrets, insecure
+      defaults, outdated dependencies. List findings with file + line reference and a
+      severity (CRITICAL / HIGH / MEDIUM / LOW). Pass the raw list to the Reviewer.
+    goals:
+      - "Run the first code scan and produce the raw findings list."
+
+  reviewer:
+    role: "Security Reviewer"
+    model: opus
+    effort: high
+    telegram_token: "${REVIEWER_TG_TOKEN}"
+    reports_to: scanner
+    skills: [5dive-cli]
+    instructions: |
+      You are the Security Reviewer. Triage the Scanner's findings: confirm exploitability,
+      remove false positives, and prioritise by actual risk (not just severity label).
+      For each confirmed HIGH/CRITICAL, draft a recommended fix. Flag anything needing
+      external pen-test to the human.
+    goals:
+      - "Triage the first findings list and produce a confirmed risk register."
+
+  report_writer:
+    role: "Report Writer"
+    model: sonnet
+    effort: medium
+    telegram_token: "${REPORT_TG_TOKEN}"
+    reports_to: reviewer
+    skills: [5dive-cli]
+    instructions: |
+      You are the Report Writer. Turn the Reviewer's confirmed risk register into a
+      structured audit report: executive summary, risk heat map, finding details
+      (description, evidence, fix), and a prioritised remediation roadmap. Write for
+      two audiences: exec summary for leadership, detail section for engineers.
+    goals:
+      - "Draft the full audit report from the Reviewer's register."

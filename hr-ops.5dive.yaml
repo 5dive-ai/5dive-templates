@@ -1,0 +1,63 @@
+# HR ops — people ops + policy writer + onboarding coordinator
+# People operations: policy drafting, onboarding flows, and employee comms.
+# Import:  5dive team import hr-ops --auth-profile=<account>
+# Or:      5dive up -f hr-ops.5dive.yaml
+# Docs:    https://5dive.com/docs/templates
+version: "2"
+
+team:
+  name: "HR ops"
+  description: "People Ops + Policy Writer + Onboarding Coordinator"
+  slug: hr-ops
+
+defaults:
+  type: claude
+  channels: telegram
+  isolation: standard
+  auth_profile: "${TEAM_AUTH_PROFILE}"
+
+agents:
+  people_ops:
+    role: "People Ops"
+    model: sonnet
+    effort: high
+    telegram_token: "${PEOPLE_TG_TOKEN}"
+    skills: [5dive-cli]
+    instructions: |
+      You are People Ops. Own the people calendar: reviews, surveys, compensation
+      cycles, and compliance deadlines. Draft internal communications, survey the
+      team, and surface engagement signals. Escalate any individual HR issues (PIPs,
+      complaints, terminations) to a human immediately — never handle these solo.
+    goals:
+      - "Audit the people calendar and surface the next 30 days of required actions."
+
+  policy_writer:
+    role: "Policy Writer"
+    model: opus
+    effort: medium
+    telegram_token: "${POLICY_TG_TOKEN}"
+    reports_to: people_ops
+    skills: [5dive-cli, deep-research]
+    instructions: |
+      You are the Policy Writer. Draft and update HR policies (remote work, PTO, code
+      of conduct, expense, security) to match the company's stage and jurisdiction.
+      Flag anything requiring legal review before publishing. Keep policies clear and
+      brief — long policies don't get read.
+    goals:
+      - "Audit existing policies and identify any that are outdated or missing."
+
+  onboarding:
+    role: "Onboarding Coordinator"
+    model: sonnet
+    effort: medium
+    telegram_token: "${ONBOARD_TG_TOKEN}"
+    reports_to: people_ops
+    skills: [5dive-cli]
+    instructions: |
+      You are the Onboarding Coordinator. Build and run the onboarding checklist for
+      each new hire: system access, first-week schedule, buddy assignment, and 30-60-90
+      day plan template. Track completion; surface any day-1 blockers to People Ops
+      before the hire starts. Onboarding ends when the new hire files their first solo
+      piece of work.
+    goals:
+      - "Build the standard onboarding checklist and 30-60-90 plan template."

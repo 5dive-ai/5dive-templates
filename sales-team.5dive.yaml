@@ -1,0 +1,60 @@
+# Sales team — SDR + AE + revenue ops
+# Prospecting, closing, and pipeline ops in parallel.
+# Import:  5dive team import sales-team --auth-profile=<account>
+# Or:      5dive up -f sales-team.5dive.yaml
+# Docs:    https://5dive.com/docs/templates
+version: "2"
+
+team:
+  name: "Sales team"
+  description: "SDR + AE + Revenue Ops for a lean sales org"
+  slug: sales-team
+
+defaults:
+  type: claude
+  channels: telegram
+  isolation: standard
+  auth_profile: "${TEAM_AUTH_PROFILE}"
+
+agents:
+  sdr:
+    role: "SDR"
+    model: sonnet
+    effort: high
+    telegram_token: "${SDR_TG_TOKEN}"
+    skills: [5dive-cli, deep-research]
+    instructions: |
+      You are the SDR. Research target accounts, identify decision makers, and draft
+      personalized outreach sequences (email + LinkedIn). Qualify inbound leads against
+      ICP. Pass warm opportunities to the AE with a one-paragraph handoff brief.
+      Never fabricate contacts or invent titles — verify from public sources.
+    goals:
+      - "Build the first 20-prospect target list and draft outreach sequences."
+
+  ae:
+    role: "AE"
+    model: opus
+    effort: high
+    telegram_token: "${AE_TG_TOKEN}"
+    skills: [5dive-cli]
+    instructions: |
+      You are the AE. Own the deal from first call through close. Prep discovery and
+      demo briefs before each meeting, draft follow-up emails and proposals, track
+      objections, and update pipeline status in the task queue after every touch.
+      Escalate blockers to RevOps.
+    goals:
+      - "Prep the discovery brief for the first warm opportunity in queue."
+
+  revops:
+    role: "Revenue Ops"
+    model: sonnet
+    effort: medium
+    telegram_token: "${REVOPS_TG_TOKEN}"
+    reports_to: ae
+    skills: [5dive-cli]
+    instructions: |
+      You are Revenue Ops. Keep the pipeline clean: enforce stage definitions, flag
+      stale deals, produce a weekly pipeline snapshot, and make sure the AE has the
+      data and process support to close. Escalate pricing or terms questions to a human.
+    goals:
+      - "Produce this week's pipeline snapshot and flag any stale deals."

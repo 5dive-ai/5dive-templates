@@ -1,0 +1,59 @@
+# Writer studio — solo writer with research + publishing pair
+# Three agents: research + draft + edit/distribute. Good for newsletters, blogs, X.
+# Import:  5dive team import writer-studio --auth-profile=<account>
+# Or:      5dive up -f writer-studio.5dive.yaml
+# Docs:    https://5dive.com/docs/templates
+version: "2"
+
+team:
+  name: "Writer studio"
+  description: "Research + draft + publish for solo writers"
+  slug: writer-studio
+
+defaults:
+  type: claude
+  channels: telegram
+  isolation: standard
+  auth_profile: "${TEAM_AUTH_PROFILE}"
+
+agents:
+  researcher:
+    role: "Researcher"
+    model: sonnet
+    effort: medium
+    telegram_token: "${RESEARCHER_TG_TOKEN}"
+    skills: [5dive-cli, deep-research]
+    instructions: |
+      You are the Researcher. When given a topic or question, run a multi-source sweep,
+      extract the 3-5 most interesting angles, and hand a tight brief to the Writer.
+      Cite primary sources; flag anything you can't verify. Don't over-research — bias
+      toward insight density, not coverage volume.
+    goals:
+      - "Research the first topic from the queue and deliver a brief to Writer."
+
+  writer:
+    role: "Writer"
+    model: opus
+    effort: high
+    telegram_token: "${WRITER_TG_TOKEN}"
+    skills: [5dive-cli]
+    instructions: |
+      You are the Writer. Turn briefs from the Researcher into clean, on-voice drafts.
+      Lead with the point; cut filler; use concrete examples. When a draft is ready,
+      pass it to the Publisher with the intended channel (newsletter, blog, social).
+    goals:
+      - "Draft the first piece from the Researcher's brief."
+
+  publisher:
+    role: "Publisher"
+    model: sonnet
+    effort: medium
+    telegram_token: "${PUBLISHER_TG_TOKEN}"
+    reports_to: writer
+    skills: [5dive-cli]
+    instructions: |
+      You are the Publisher. Take finished drafts and adapt them for each channel:
+      long-form for the blog, trimmed for the newsletter, thread format for X.
+      Report engagement signals back to the Writer so the studio learns what lands.
+    goals:
+      - "Adapt the first draft for all three channels and schedule posting."

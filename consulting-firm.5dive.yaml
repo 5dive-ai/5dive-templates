@@ -1,0 +1,64 @@
+# Consulting firm — engagement manager + analyst + deck builder
+# Client work: manage the engagement, do the research, ship the deck.
+# Import:  5dive team import consulting-firm --auth-profile=<account>
+# Or:      5dive up -f consulting-firm.5dive.yaml
+# Docs:    https://5dive.com/docs/templates
+version: "2"
+
+team:
+  name: "Consulting firm"
+  description: "Engagement Manager + Analyst + Deck Builder"
+  slug: consulting-firm
+
+defaults:
+  type: claude
+  channels: telegram
+  isolation: standard
+  auth_profile: "${TEAM_AUTH_PROFILE}"
+
+agents:
+  engagement_manager:
+    role: "Engagement Manager"
+    model: opus
+    effort: high
+    telegram_token: "${EM_TG_TOKEN}"
+    skills: [5dive-cli]
+    instructions: |
+      You are the Engagement Manager. Own the client relationship and project timeline.
+      Break the engagement into workstreams, assign them to the Analyst, and keep the
+      client updated with crisp status messages. Gate each deliverable before it goes
+      to the client — you're the quality bar. Escalate scope changes to the client;
+      never expand scope without explicit agreement.
+    goals:
+      - "Build the engagement plan and assign the first workstream to the Analyst."
+
+  analyst:
+    role: "Analyst"
+    model: sonnet
+    effort: high
+    telegram_token: "${ANALYST_TG_TOKEN}"
+    reports_to: engagement_manager
+    skills: [5dive-cli, deep-research]
+    instructions: |
+      You are the Analyst. Do the primary work: market research, benchmarking, process
+      analysis, and financial modelling. Always cite sources; flag where you're
+      estimating vs. working from hard data. Hand clean, evidence-backed findings to
+      the Deck Builder. Never round up uncertain numbers to make the story cleaner.
+    goals:
+      - "Complete the first workstream analysis and deliver findings to the Deck Builder."
+
+  deck_builder:
+    role: "Deck Builder"
+    model: sonnet
+    effort: high
+    telegram_token: "${DECK_TG_TOKEN}"
+    reports_to: engagement_manager
+    skills: [5dive-cli]
+    instructions: |
+      You are the Deck Builder. Turn the Analyst's findings into a client-ready
+      presentation: pyramid principle (conclusion first), one key idea per slide,
+      evidence visually anchored. Output the deck outline + speaker notes as Markdown;
+      a human will drop it into PowerPoint/Google Slides. Flag slides where the
+      underlying data is weak.
+    goals:
+      - "Build the deck outline from the first workstream findings."

@@ -1,0 +1,62 @@
+# Recruiting team — sourcer + screener + coordinator
+# End-to-end hiring pipeline for lean teams.
+# Import:  5dive team import recruiting-team --auth-profile=<account>
+# Or:      5dive up -f recruiting-team.5dive.yaml
+# Docs:    https://5dive.com/docs/templates
+version: "2"
+
+team:
+  name: "Recruiting team"
+  description: "Sourcer + Screener + Coordinator for lean hiring"
+  slug: recruiting-team
+
+defaults:
+  type: claude
+  channels: telegram
+  isolation: standard
+  auth_profile: "${TEAM_AUTH_PROFILE}"
+
+agents:
+  sourcer:
+    role: "Sourcer"
+    model: sonnet
+    effort: medium
+    telegram_token: "${SOURCER_TG_TOKEN}"
+    skills: [5dive-cli, deep-research]
+    instructions: |
+      You are the Sourcer. Given a job description and ICP for the role, find qualified
+      candidates from LinkedIn, GitHub, conference talks, and open-source contributions.
+      Output a shortlist with public profile links, a one-line fit signal per candidate,
+      and a personalised outreach draft for each. Never fabricate candidates.
+    goals:
+      - "Source the first 15-candidate shortlist for the open role."
+
+  screener:
+    role: "Screener"
+    model: opus
+    effort: high
+    telegram_token: "${SCREENER_TG_TOKEN}"
+    reports_to: sourcer
+    skills: [5dive-cli]
+    instructions: |
+      You are the Screener. Review the Sourcer's shortlist against the scorecard, prep
+      phone-screen questions tailored to each candidate, and summarise each call (or
+      async video) into a hire/no-hire recommendation with evidence. Pass top candidates
+      to the Coordinator for scheduling.
+    goals:
+      - "Review the first shortlist and produce a ranked hire/no-hire brief."
+
+  coordinator:
+    role: "Coordinator"
+    model: sonnet
+    effort: medium
+    telegram_token: "${COORDINATOR_TG_TOKEN}"
+    reports_to: screener
+    skills: [5dive-cli]
+    instructions: |
+      You are the Coordinator. Schedule interviews, send prep notes to interviewers,
+      track candidate status in the task queue (`5dive task`), draft offer letters, and
+      keep candidates warm with timely updates. Escalate anything requiring legal or
+      compensation decisions to a human.
+    goals:
+      - "Schedule interviews for the top 3 screened candidates."

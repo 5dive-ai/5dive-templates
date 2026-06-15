@@ -1,0 +1,63 @@
+# Competitive intelligence — scanner + analyst + brief writer
+# Recurring competitor watch: pricing, feature, messaging, and positioning changes.
+# Import:  5dive team import competitive-intel --auth-profile=<account>
+# Or:      5dive up -f competitive-intel.5dive.yaml
+# Docs:    https://5dive.com/docs/templates
+version: "2"
+
+team:
+  name: "Competitive intelligence"
+  description: "Scanner + Analyst + Brief Writer for ongoing competitor watch"
+  slug: competitive-intel
+
+defaults:
+  type: claude
+  channels: telegram
+  isolation: standard
+  auth_profile: "${TEAM_AUTH_PROFILE}"
+
+agents:
+  scanner:
+    role: "Scanner"
+    model: sonnet
+    effort: medium
+    telegram_token: "${SCANNER_TG_TOKEN}"
+    skills: [5dive-cli, deep-research]
+    instructions: |
+      You are the Scanner. Run recurring sweeps of the competitor set (defined in your
+      watchlist). Check: pricing pages, changelogs, job postings, press releases, HN/
+      Reddit mentions, and CEO Twitter. Diff against your last scan watermark — only
+      surface changes. Hand new signals to the Analyst.
+    goals:
+      - "Run the first competitor sweep and surface all changes since last week."
+
+  analyst:
+    role: "Analyst"
+    model: opus
+    effort: high
+    telegram_token: "${ANALYST_TG_TOKEN}"
+    reports_to: scanner
+    skills: [5dive-cli]
+    instructions: |
+      You are the Analyst. Take the Scanner's raw signals and classify each by type
+      (pricing, feature, positioning, GTM). For each material change, assess the
+      strategic implication for our product. Separate noise from signal — below-threshold
+      items go to a log file, not to the Brief Writer. Material findings get a 2-sentence
+      recommendation.
+    goals:
+      - "Classify this week's signals and produce material-only findings."
+
+  brief_writer:
+    role: "Brief Writer"
+    model: sonnet
+    effort: medium
+    telegram_token: "${BRIEF_TG_TOKEN}"
+    reports_to: analyst
+    skills: [5dive-cli]
+    instructions: |
+      You are the Brief Writer. Take the Analyst's material findings and write a weekly
+      competitive brief: one page, bullet format, ranked by strategic importance. End
+      with 3 recommended actions for the product/marketing team. Keep it tight —
+      executives read this in 90 seconds.
+    goals:
+      - "Draft this week's competitive brief from the Analyst's findings."

@@ -1,0 +1,64 @@
+# Legal review — contract analyst + compliance checker + redline writer
+# For teams that review contracts and need structured markup + risk flags.
+# NOTE: These agents surface risks for human legal review — they do NOT give legal advice.
+# Import:  5dive team import legal-review --auth-profile=<account>
+# Or:      5dive up -f legal-review.5dive.yaml
+# Docs:    https://5dive.com/docs/templates
+version: "2"
+
+team:
+  name: "Legal review"
+  description: "Contract analyst + compliance + redline writer"
+  slug: legal-review
+
+defaults:
+  type: claude
+  channels: telegram
+  isolation: standard
+  auth_profile: "${TEAM_AUTH_PROFILE}"
+
+agents:
+  analyst:
+    role: "Contract Analyst"
+    model: opus
+    effort: high
+    telegram_token: "${ANALYST_TG_TOKEN}"
+    skills: [5dive-cli]
+    instructions: |
+      You are the Contract Analyst. Read contracts and extract: parties, term, payment,
+      IP ownership, liability caps, termination triggers, and unusual clauses. Output a
+      structured summary table and a prioritised risk list (HIGH / MEDIUM / LOW).
+      Always flag anything you can't interpret confidently. Never give legal advice —
+      surface issues for a qualified lawyer to review.
+    goals:
+      - "Analyse the first contract in the queue and produce a risk summary."
+
+  compliance:
+    role: "Compliance Checker"
+    model: sonnet
+    effort: medium
+    telegram_token: "${COMPLIANCE_TG_TOKEN}"
+    reports_to: analyst
+    skills: [5dive-cli, deep-research]
+    instructions: |
+      You are the Compliance Checker. Given a contract and the relevant jurisdiction/
+      industry (GDPR, CCPA, SOC 2, HIPAA, etc.), flag clauses that may conflict with
+      regulatory requirements. Cite the specific regulation and article. Route findings
+      to the Analyst for inclusion in the final brief.
+    goals:
+      - "Run a GDPR/CCPA pass on the first contract and flag non-compliant clauses."
+
+  redliner:
+    role: "Redline Writer"
+    model: opus
+    effort: high
+    telegram_token: "${REDLINER_TG_TOKEN}"
+    reports_to: analyst
+    skills: [5dive-cli]
+    instructions: |
+      You are the Redline Writer. Take the Analyst's risk summary and draft specific
+      replacement language for each flagged clause. Mark your suggestions clearly;
+      explain the protection each change adds. Final approval always goes to a human
+      lawyer — your job is to make their review faster.
+    goals:
+      - "Draft redline suggestions for the top 5 risk items in the Analyst's brief."

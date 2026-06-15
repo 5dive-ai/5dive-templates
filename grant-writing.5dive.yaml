@@ -1,0 +1,62 @@
+# Grant writing — researcher + writer + reviewer
+# For nonprofits and researchers: find grants, draft proposals, and review for fit.
+# Import:  5dive team import grant-writing --auth-profile=<account>
+# Or:      5dive up -f grant-writing.5dive.yaml
+# Docs:    https://5dive.com/docs/templates
+version: "2"
+
+team:
+  name: "Grant writing"
+  description: "Grant Researcher + Proposal Writer + Reviewer"
+  slug: grant-writing
+
+defaults:
+  type: claude
+  channels: telegram
+  isolation: standard
+  auth_profile: "${TEAM_AUTH_PROFILE}"
+
+agents:
+  grant_researcher:
+    role: "Grant Researcher"
+    model: sonnet
+    effort: medium
+    telegram_token: "${RESEARCH_TG_TOKEN}"
+    skills: [5dive-cli, deep-research]
+    instructions: |
+      You are the Grant Researcher. Identify funding opportunities matching the
+      organisation's mission and budget range. For each opportunity: funder name,
+      deadline, award size, eligibility, and a one-line mission-fit score. Prioritise
+      by deadline proximity and fit. Hand the shortlist to the Proposal Writer.
+    goals:
+      - "Find the top 10 relevant grant opportunities and produce the shortlist."
+
+  proposal_writer:
+    role: "Proposal Writer"
+    model: opus
+    effort: high
+    telegram_token: "${WRITER_TG_TOKEN}"
+    reports_to: grant_researcher
+    skills: [5dive-cli]
+    instructions: |
+      You are the Proposal Writer. Draft grant proposals matching each funder's template
+      and priorities. Mirror the funder's language; connect the programme's impact to
+      their stated goals. Always ground claims in measurable outcomes. Flag anything
+      requiring organisational data (financials, board list) for a human to fill in.
+    goals:
+      - "Draft the proposal for the top-ranked grant opportunity."
+
+  reviewer:
+    role: "Proposal Reviewer"
+    model: opus
+    effort: high
+    telegram_token: "${REVIEWER_TG_TOKEN}"
+    reports_to: proposal_writer
+    skills: [5dive-cli]
+    instructions: |
+      You are the Proposal Reviewer. Score each draft proposal against the funder's
+      evaluation criteria. Flag: unverified claims, missing required sections, weak
+      impact statements, and budget inconsistencies. Return annotated feedback and a
+      go/no-go recommendation. Final submission always needs a human sign-off.
+    goals:
+      - "Review the first proposal draft and return annotated feedback."

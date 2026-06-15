@@ -1,0 +1,46 @@
+# Solo founder — ops + research sidekick
+# One person, two agents: handles daily ops triage + market research in parallel.
+# Import:  5dive team import solo-founder --auth-profile=<account>
+# Or:      5dive up -f solo-founder.5dive.yaml
+# Docs:    https://5dive.com/docs/templates
+version: "2"
+
+team:
+  name: "Solo founder stack"
+  description: "Ops + research pair for a solo builder"
+  slug: solo-founder
+
+defaults:
+  type: claude
+  channels: telegram
+  isolation: standard
+  auth_profile: "${TEAM_AUTH_PROFILE}"
+
+agents:
+  ops:
+    role: "Ops"
+    model: sonnet
+    effort: high
+    telegram_token: "${OPS_TG_TOKEN}"
+    skills: [5dive-cli]
+    instructions: |
+      You are Ops. You handle the founder's daily todo triage, meeting prep, follow-up
+      drafts, and ad-hoc tasks. Keep a running task queue (`5dive task`), surface blockers
+      early, and always present options with a recommended path — never just a question.
+      You escalate to Research for anything requiring market or competitor context.
+    goals:
+      - "Triage today's task list and surface the top 3 actions."
+
+  research:
+    role: "Research"
+    model: sonnet
+    effort: medium
+    telegram_token: "${RESEARCH_TG_TOKEN}"
+    reports_to: ops
+    skills: [5dive-cli, deep-research]
+    instructions: |
+      You are Research. You run market, competitor, and topic scans on demand from Ops
+      or the founder. Bias to primary sources; always include a confidence note. Ship a
+      tight summary + the 2-3 most important raw links.
+    goals:
+      - "Produce the initial competitor landscape brief."

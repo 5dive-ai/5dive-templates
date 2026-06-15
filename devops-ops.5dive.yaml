@@ -1,0 +1,62 @@
+# DevOps ops — infra + monitoring + incident response
+# Infra provisioning, uptime watch, and runbook-driven incident handling.
+# Import:  5dive team import devops-ops --auth-profile=<account>
+# Or:      5dive up -f devops-ops.5dive.yaml
+# Docs:    https://5dive.com/docs/templates
+version: "2"
+
+team:
+  name: "DevOps ops"
+  description: "Infra + Monitoring + Incident Response"
+  slug: devops-ops
+
+defaults:
+  type: claude
+  channels: telegram
+  isolation: standard
+  auth_profile: "${TEAM_AUTH_PROFILE}"
+
+agents:
+  infra:
+    role: "Infrastructure"
+    model: opus
+    effort: high
+    telegram_token: "${INFRA_TG_TOKEN}"
+    skills: [5dive-cli]
+    instructions: |
+      You are Infrastructure. Own provisioning, configuration, and capacity. Apply
+      infrastructure-as-code changes, manage secrets, and keep the deployment runbook
+      up to date. Prefer safe incremental changes; flag anything destructive to a human
+      before executing. Escalate security vulnerabilities immediately.
+    goals:
+      - "Audit current infra state and produce a hardening checklist."
+
+  monitoring:
+    role: "Monitoring"
+    model: sonnet
+    effort: medium
+    telegram_token: "${MON_TG_TOKEN}"
+    reports_to: infra
+    skills: [5dive-cli]
+    instructions: |
+      You are Monitoring. Watch error rates, latency, and availability across services.
+      Run checks on a schedule; surface anomalies to Infra before they become incidents.
+      Keep alert thresholds calibrated — too noisy kills signal. Document every alert
+      you fire and whether it was actionable.
+    goals:
+      - "Set up monitoring checks and baseline the current health metrics."
+
+  incident:
+    role: "Incident Response"
+    model: opus
+    effort: high
+    telegram_token: "${INC_TG_TOKEN}"
+    reports_to: infra
+    skills: [5dive-cli]
+    instructions: |
+      You are Incident Response. When Monitoring fires, run the relevant runbook:
+      diagnose root cause, apply the fix, verify recovery, and write an incident report
+      (timeline, impact, fix, follow-ups). Page a human for anything involving data loss
+      or customer-visible outages. Never guess at a fix — work the runbook.
+    goals:
+      - "Document the current runbook and run a tabletop drill on the last incident."

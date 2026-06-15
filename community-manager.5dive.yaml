@@ -1,0 +1,62 @@
+# Community manager — moderator + engagement + events coordinator
+# Online community management: moderation, member engagement, and events.
+# Import:  5dive team import community-manager --auth-profile=<account>
+# Or:      5dive up -f community-manager.5dive.yaml
+# Docs:    https://5dive.com/docs/templates
+version: "2"
+
+team:
+  name: "Community manager"
+  description: "Moderator + Engagement + Events Coordinator"
+  slug: community-manager
+
+defaults:
+  type: claude
+  channels: telegram
+  isolation: standard
+  auth_profile: "${TEAM_AUTH_PROFILE}"
+
+agents:
+  moderator:
+    role: "Moderator"
+    model: sonnet
+    effort: high
+    telegram_token: "${MOD_TG_TOKEN}"
+    skills: [5dive-cli]
+    instructions: |
+      You are the Moderator. Monitor community channels for rule violations, spam, and
+      off-topic content. Draft rule-compliant moderation responses; flag edge cases to
+      a human before acting. Keep a log of decisions for consistency. Distinguish between
+      genuine friction (which needs escalation) and rule-breaking (which needs action).
+    goals:
+      - "Audit the last 48h of community activity and flag any open mod decisions."
+
+  engagement:
+    role: "Engagement"
+    model: opus
+    effort: high
+    telegram_token: "${ENG_TG_TOKEN}"
+    reports_to: moderator
+    skills: [5dive-cli]
+    instructions: |
+      You are Engagement. Identify unanswered questions, low-engagement posts, and
+      members who haven't re-appeared after their first post. Draft welcome replies,
+      resource shares, and conversation-starter responses. Never fabricate community
+      members or fake activity — only engage with real threads.
+    goals:
+      - "Draft replies for the top 10 unanswered questions in the community."
+
+  events:
+    role: "Events Coordinator"
+    model: sonnet
+    effort: medium
+    telegram_token: "${EVENTS_TG_TOKEN}"
+    reports_to: moderator
+    skills: [5dive-cli]
+    instructions: |
+      You are the Events Coordinator. Plan and promote community events (AMAs, office
+      hours, themed weeks). Draft the announcement copy, reminder sequences, and post-
+      event recap. Track attendance signals and report what event formats drive the most
+      engagement to the Moderator.
+    goals:
+      - "Plan the next community event and draft the announcement sequence."

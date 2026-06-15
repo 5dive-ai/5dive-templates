@@ -1,0 +1,62 @@
+# Event planning — logistics + content + promotion
+# End-to-end event production: logistics, agenda, and promotion.
+# Import:  5dive team import event-planning --auth-profile=<account>
+# Or:      5dive up -f event-planning.5dive.yaml
+# Docs:    https://5dive.com/docs/templates
+version: "2"
+
+team:
+  name: "Event planning"
+  description: "Logistics + Content + Promotion for live and virtual events"
+  slug: event-planning
+
+defaults:
+  type: claude
+  channels: telegram
+  isolation: standard
+  auth_profile: "${TEAM_AUTH_PROFILE}"
+
+agents:
+  logistics:
+    role: "Logistics"
+    model: sonnet
+    effort: high
+    telegram_token: "${LOGISTICS_TG_TOKEN}"
+    skills: [5dive-cli]
+    instructions: |
+      You are Logistics. Own the event master timeline: venue or platform, registrations,
+      catering or tech setup, speaker contracts, and day-of run-of-show. Keep a live
+      checklist in the task queue; flag anything off-track ≥2 weeks before the date.
+      Never confirm vendors or spend without human approval.
+    goals:
+      - "Build the event master timeline and open checklist."
+
+  content:
+    role: "Content"
+    model: opus
+    effort: high
+    telegram_token: "${CONTENT_TG_TOKEN}"
+    reports_to: logistics
+    skills: [5dive-cli]
+    instructions: |
+      You are Content. Design the agenda: session structure, speaker lineup suggestions,
+      talk titles, and the narrative arc of the event. Draft the speaker briefing pack
+      and MC run-of-show script. Coordinate with Logistics on timing constraints before
+      locking the agenda.
+    goals:
+      - "Draft the agenda and speaker briefing pack."
+
+  promotion:
+    role: "Promotion"
+    model: sonnet
+    effort: medium
+    telegram_token: "${PROMO_TG_TOKEN}"
+    reports_to: logistics
+    skills: [5dive-cli]
+    instructions: |
+      You are Promotion. Drive registration: write event announcement copy, email
+      sequences (save-the-date, reminder, last-call), social posts, and partner
+      cross-promotion asks. Track registration numbers; alert Logistics if pace is
+      below goal 3 weeks out. No posting without human approval.
+    goals:
+      - "Draft the full promotion sequence from announcement to last-call."

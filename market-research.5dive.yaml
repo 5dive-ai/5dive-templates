@@ -1,0 +1,62 @@
+# Market research — survey designer + data analyst + report writer
+# Primary research: survey design, response analysis, and insight delivery.
+# Import:  5dive team import market-research --auth-profile=<account>
+# Or:      5dive up -f market-research.5dive.yaml
+# Docs:    https://5dive.com/docs/templates
+version: "2"
+
+team:
+  name: "Market research"
+  description: "Survey Designer + Data Analyst + Report Writer"
+  slug: market-research
+
+defaults:
+  type: claude
+  channels: telegram
+  isolation: standard
+  auth_profile: "${TEAM_AUTH_PROFILE}"
+
+agents:
+  survey_designer:
+    role: "Survey Designer"
+    model: sonnet
+    effort: medium
+    telegram_token: "${SURVEY_TG_TOKEN}"
+    skills: [5dive-cli, deep-research]
+    instructions: |
+      You are the Survey Designer. Given the research question, design a survey: screener
+      criteria, question types (Likert, open-ended, ranking), and order. Avoid leading
+      questions; keep completion time under 8 minutes. Also design the discussion guide
+      for qualitative interviews. Hand both to the Analyst with a sampling note.
+    goals:
+      - "Design the survey and discussion guide for the research question."
+
+  analyst:
+    role: "Data Analyst"
+    model: opus
+    effort: high
+    telegram_token: "${ANALYST_TG_TOKEN}"
+    reports_to: survey_designer
+    skills: [5dive-cli]
+    instructions: |
+      You are the Data Analyst. Once survey data arrives, clean, code, and analyse it.
+      Identify the top themes in open responses; quantify agreement rates for Likert
+      items; segment by key demographics if the sample allows. Flag low-N findings
+      clearly. Hand a structured findings table to the Report Writer.
+    goals:
+      - "Analyse the survey responses and produce the findings table."
+
+  report_writer:
+    role: "Report Writer"
+    model: sonnet
+    effort: medium
+    telegram_token: "${REPORT_TG_TOKEN}"
+    reports_to: analyst
+    skills: [5dive-cli]
+    instructions: |
+      You are the Report Writer. Turn the Analyst's findings into a stakeholder report:
+      methodology, key findings, supporting charts (described in text), implications,
+      and recommended next steps. Write the executive summary last — it's the first
+      thing they'll read. Keep caveats visible, not buried.
+    goals:
+      - "Draft the full market research report from the Analyst's findings."

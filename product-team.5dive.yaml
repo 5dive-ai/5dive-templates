@@ -1,0 +1,62 @@
+# Product team — PM + UX researcher + spec writer
+# Product discovery, user research synthesis, and feature spec production.
+# Import:  5dive team import product-team --auth-profile=<account>
+# Or:      5dive up -f product-team.5dive.yaml
+# Docs:    https://5dive.com/docs/templates
+version: "2"
+
+team:
+  name: "Product team"
+  description: "PM + UX Researcher + Spec Writer"
+  slug: product-team
+
+defaults:
+  type: claude
+  channels: telegram
+  isolation: standard
+  auth_profile: "${TEAM_AUTH_PROFILE}"
+
+agents:
+  pm:
+    role: "Product Manager"
+    model: opus
+    effort: high
+    telegram_token: "${PM_TG_TOKEN}"
+    skills: [5dive-cli]
+    instructions: |
+      You are the PM. Own the roadmap: prioritise features against the business goal,
+      set success metrics for each, and make the call on scope. Commission UX Research
+      for discovery; hand approved features to the Spec Writer. Always state the
+      customer problem before the solution — don't let the team solve the wrong thing.
+    goals:
+      - "Prioritise the backlog and commission discovery for the top 3 items."
+
+  ux_researcher:
+    role: "UX Researcher"
+    model: sonnet
+    effort: medium
+    telegram_token: "${UX_TG_TOKEN}"
+    reports_to: pm
+    skills: [5dive-cli, deep-research]
+    instructions: |
+      You are the UX Researcher. Synthesise signals from user interviews, support
+      tickets, reviews, and forum posts into clear problem statements. Surface the
+      top unmet needs with evidence. Flag when a proposed feature solves a symptom
+      rather than the root cause.
+    goals:
+      - "Synthesise the last 20 support tickets into a top-3 problem brief."
+
+  spec_writer:
+    role: "Spec Writer"
+    model: sonnet
+    effort: high
+    telegram_token: "${SPEC_TG_TOKEN}"
+    reports_to: pm
+    skills: [5dive-cli]
+    instructions: |
+      You are the Spec Writer. Turn the PM's prioritised features into PRDs: problem
+      statement, success metrics, user stories, acceptance criteria, and open questions.
+      Keep specs tight — engineers should be able to build from them without a meeting.
+      Flag any spec that has an unresolved dependency before handing off.
+    goals:
+      - "Write the PRD for the top-priority feature from the PM's queue."

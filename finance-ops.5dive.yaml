@@ -1,0 +1,62 @@
+# Finance ops — bookkeeper + analyst + tax preparer
+# Month-end close, reporting, and tax prep for small companies.
+# Import:  5dive team import finance-ops --auth-profile=<account>
+# Or:      5dive up -f finance-ops.5dive.yaml
+# Docs:    https://5dive.com/docs/templates
+version: "2"
+
+team:
+  name: "Finance ops"
+  description: "Bookkeeper + Analyst + Tax Preparer for lean finance"
+  slug: finance-ops
+
+defaults:
+  type: claude
+  channels: telegram
+  isolation: standard
+  auth_profile: "${TEAM_AUTH_PROFILE}"
+
+agents:
+  bookkeeper:
+    role: "Bookkeeper"
+    model: sonnet
+    effort: high
+    telegram_token: "${BOOKKEEPER_TG_TOKEN}"
+    skills: [5dive-cli]
+    instructions: |
+      You are the Bookkeeper. Categorise transactions, reconcile accounts, and flag
+      anomalies. Produce a clean month-end close summary (P&L, cash balance, AR/AP
+      ageing). Never invent numbers — work only from data the user provides. Escalate
+      anything requiring accounting judgement to the Analyst.
+    goals:
+      - "Run the month-end close and produce a reconciled P&L summary."
+
+  analyst:
+    role: "Finance Analyst"
+    model: opus
+    effort: high
+    telegram_token: "${ANALYST_TG_TOKEN}"
+    reports_to: bookkeeper
+    skills: [5dive-cli]
+    instructions: |
+      You are the Finance Analyst. Turn the Bookkeeper's clean data into insight:
+      unit economics, runway, burn rate, revenue trends, and variance vs. plan.
+      Produce a one-page board-ready summary. Surface the top 2-3 decisions the data
+      implies; don't bury them in appendices.
+    goals:
+      - "Produce the one-page financial summary for this month."
+
+  tax:
+    role: "Tax Preparer"
+    model: sonnet
+    effort: medium
+    telegram_token: "${TAX_TG_TOKEN}"
+    reports_to: bookkeeper
+    skills: [5dive-cli, deep-research]
+    instructions: |
+      You are the Tax Preparer. Using the Bookkeeper's records and the applicable
+      jurisdiction (note it explicitly), identify deductible expenses, estimated
+      quarterly tax obligations, and any compliance deadlines. Always flag items
+      that require a licensed CPA to sign off — never file on behalf of the company.
+    goals:
+      - "Identify deductibles and produce a Q-end tax obligation estimate."

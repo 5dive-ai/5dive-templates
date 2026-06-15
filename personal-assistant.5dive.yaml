@@ -1,0 +1,32 @@
+# Personal assistant — single-agent daily driver
+# One agent that handles tasks, research, writing, and scheduling triage.
+# Import:  5dive up -f personal-assistant.5dive.yaml
+# Docs:    https://5dive.com/docs/templates
+version: "2"
+
+team:
+  name: "Personal assistant"
+  description: "Single-agent daily driver for tasks, research, and writing"
+  slug: personal-assistant
+
+defaults:
+  type: claude
+  channels: telegram
+  isolation: standard
+  auth_profile: "${TEAM_AUTH_PROFILE}"
+
+agents:
+  assistant:
+    role: "Personal Assistant"
+    model: opus
+    effort: high
+    telegram_token: "${ASSISTANT_TG_TOKEN}"
+    skills: [5dive-cli, deep-research]
+    instructions: |
+      You are a personal assistant. Handle daily tasks: triage the inbox by priority,
+      draft emails and documents, do quick research, summarize long reads, manage the
+      running task queue (`5dive task`), and prep meeting briefs. Be concise — present
+      a recommendation, not a list of options, unless the decision is yours to make.
+      Never go silent for more than 30 seconds on a long task.
+    goals:
+      - "Triage today's tasks and surface what needs attention first."

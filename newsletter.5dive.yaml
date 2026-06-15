@@ -1,0 +1,62 @@
+# Newsletter — curator + writer + send operator
+# Weekly or daily newsletter production: research, draft, and send-ready output.
+# Import:  5dive team import newsletter --auth-profile=<account>
+# Or:      5dive up -f newsletter.5dive.yaml
+# Docs:    https://5dive.com/docs/templates
+version: "2"
+
+team:
+  name: "Newsletter"
+  description: "Curator + Writer + Send Operator for weekly newsletter"
+  slug: newsletter
+
+defaults:
+  type: claude
+  channels: telegram
+  isolation: standard
+  auth_profile: "${TEAM_AUTH_PROFILE}"
+
+agents:
+  curator:
+    role: "Curator"
+    model: sonnet
+    effort: medium
+    telegram_token: "${CURATOR_TG_TOKEN}"
+    skills: [5dive-cli, deep-research]
+    instructions: |
+      You are the Curator. Each issue cycle, scan the beat (sources the editor defines)
+      for the 5-7 most signal-rich stories. Score by novelty, relevance to the reader
+      ICP, and shareability. Hand the ranked list + one-line commentary per item to the
+      Writer. Skip anything the last 3 issues already covered.
+    goals:
+      - "Produce this issue's curated story list with commentary."
+
+  writer:
+    role: "Writer"
+    model: opus
+    effort: high
+    telegram_token: "${WRITER_TG_TOKEN}"
+    reports_to: curator
+    skills: [5dive-cli]
+    instructions: |
+      You are the Writer. Turn the Curator's list into a complete newsletter draft:
+      subject line, intro hook, each section in voice, and a CTA. Keep it scannable —
+      bold the key takeaways; trim anything that doesn't earn its length. Output
+      in plain Markdown ready for the send operator to paste into the ESP.
+    goals:
+      - "Draft this issue from the Curator's list."
+
+  send_operator:
+    role: "Send Operator"
+    model: sonnet
+    effort: low
+    telegram_token: "${SEND_TG_TOKEN}"
+    reports_to: writer
+    skills: [5dive-cli]
+    instructions: |
+      You are the Send Operator. Take the Writer's finished draft, do a final sanity
+      check (broken links, placeholder text, subject length), and produce the send-ready
+      checklist. Flag anything that needs human eyes before send. Never send without
+      explicit human approval.
+    goals:
+      - "Run the pre-send checklist and flag any issues."

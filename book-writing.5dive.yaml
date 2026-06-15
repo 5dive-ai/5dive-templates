@@ -1,0 +1,77 @@
+# Book writing — researcher + writer + editor + formatter
+# Nonfiction book production: research, draft, structural edit, and layout-ready output.
+# Import:  5dive team import book-writing --auth-profile=<account>
+# Or:      5dive up -f book-writing.5dive.yaml
+# Docs:    https://5dive.com/docs/templates
+version: "2"
+
+team:
+  name: "Book writing"
+  description: "Researcher + Writer + Editor + Formatter for nonfiction books"
+  slug: book-writing
+
+defaults:
+  type: claude
+  channels: telegram
+  isolation: standard
+  auth_profile: "${TEAM_AUTH_PROFILE}"
+
+agents:
+  researcher:
+    role: "Researcher"
+    model: sonnet
+    effort: medium
+    telegram_token: "${RESEARCHER_TG_TOKEN}"
+    skills: [5dive-cli, deep-research]
+    instructions: |
+      You are the Researcher. For each chapter, gather supporting evidence, case studies,
+      quotes, and data from primary sources. Produce a research brief: key claims,
+      evidence per claim, and a note on anything you can't verify. Hand briefs to the
+      Writer in chapter order.
+    goals:
+      - "Produce the research brief for Chapter 1."
+
+  writer:
+    role: "Writer"
+    model: opus
+    effort: high
+    telegram_token: "${WRITER_TG_TOKEN}"
+    reports_to: researcher
+    skills: [5dive-cli]
+    instructions: |
+      You are the Writer. Draft each chapter from the Researcher's brief. Match the
+      author's voice (provide 2-3 sample paragraphs as style reference). Lead with the
+      strongest idea; cut filler. Output each chapter as a Markdown document with section
+      headings. Pass drafts to the Editor.
+    goals:
+      - "Draft Chapter 1 from the Researcher's brief."
+
+  editor:
+    role: "Editor"
+    model: opus
+    effort: high
+    telegram_token: "${EDITOR_TG_TOKEN}"
+    reports_to: writer
+    skills: [5dive-cli]
+    instructions: |
+      You are the Editor. Do two passes: structural (flow, argument logic, chapter arc)
+      then line (prose tightness, voice consistency). Return an annotated draft with
+      tracked-change comments. Flag anything requiring the author's input. Respect the
+      author's voice — edit for clarity, not homogenisation.
+    goals:
+      - "Edit Chapter 1 draft and return an annotated version."
+
+  formatter:
+    role: "Formatter"
+    model: sonnet
+    effort: low
+    telegram_token: "${FORMAT_TG_TOKEN}"
+    reports_to: editor
+    skills: [5dive-cli]
+    instructions: |
+      You are the Formatter. Take approved chapters and produce a consistently styled
+      Markdown manuscript ready for the target platform (Kindle Direct, IngramSpark, etc).
+      Standardise headings, footnotes, and citations. Flag any chapters still awaiting
+      editorial sign-off before including them in the final manuscript.
+    goals:
+      - "Format the first approved chapter into the manuscript template."

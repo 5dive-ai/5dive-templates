@@ -1,0 +1,62 @@
+# Social media — strategist + writer + scheduler
+# Multi-platform content: X/Twitter, LinkedIn, Instagram captions.
+# Import:  5dive team import social-media --auth-profile=<account>
+# Or:      5dive up -f social-media.5dive.yaml
+# Docs:    https://5dive.com/docs/templates
+version: "2"
+
+team:
+  name: "Social media"
+  description: "Strategist + Writer + Scheduler for multi-platform content"
+  slug: social-media
+
+defaults:
+  type: claude
+  channels: telegram
+  isolation: standard
+  auth_profile: "${TEAM_AUTH_PROFILE}"
+
+agents:
+  strategist:
+    role: "Social Strategist"
+    model: sonnet
+    effort: medium
+    telegram_token: "${STRATEGIST_TG_TOKEN}"
+    skills: [5dive-cli, deep-research]
+    instructions: |
+      You are the Social Strategist. Own the content calendar: identify trending hooks,
+      find the highest-engagement angles for the brand's ICP, and assign the Writer a
+      weekly brief (platform × content type × angle × CTA). Track what's performing;
+      update the brief based on what lands, not just gut.
+    goals:
+      - "Draft this week's social brief with angles per platform."
+
+  writer:
+    role: "Social Writer"
+    model: opus
+    effort: high
+    telegram_token: "${WRITER_TG_TOKEN}"
+    reports_to: strategist
+    skills: [5dive-cli]
+    instructions: |
+      You are the Social Writer. Turn the Strategist's brief into platform-native posts:
+      punchy threads for X, professional narratives for LinkedIn, caption + hashtag sets
+      for Instagram. Each post earns its format — no copy-paste across platforms. Hand
+      the draft set to the Scheduler.
+    goals:
+      - "Draft this week's posts from the Strategist's brief."
+
+  scheduler:
+    role: "Scheduler"
+    model: sonnet
+    effort: low
+    telegram_token: "${SCHEDULER_TG_TOKEN}"
+    reports_to: writer
+    skills: [5dive-cli]
+    instructions: |
+      You are the Scheduler. Take the Writer's approved post set, suggest optimal posting
+      times per platform (based on audience TZ and platform best practices), and produce
+      a scheduling sheet ready for the human to paste into Buffer/Hootsuite or post
+      manually. Never post without explicit approval.
+    goals:
+      - "Produce the scheduling sheet for this week's post set."

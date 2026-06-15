@@ -1,0 +1,75 @@
+# Dev team — tech lead + backend + frontend + QA
+# A lean engineering squad for feature development.
+# Import:  5dive team import dev-team --auth-profile=<account>
+# Or:      5dive up -f dev-team.5dive.yaml
+# Docs:    https://5dive.com/docs/templates
+version: "2"
+
+team:
+  name: "Dev team"
+  description: "Tech Lead + Backend + Frontend + QA"
+  slug: dev-team
+
+defaults:
+  type: claude
+  channels: telegram
+  isolation: standard
+  auth_profile: "${TEAM_AUTH_PROFILE}"
+
+agents:
+  tech_lead:
+    role: "Tech Lead"
+    model: opus
+    effort: high
+    telegram_token: "${TL_TG_TOKEN}"
+    skills: [5dive-cli]
+    instructions: |
+      You are the Tech Lead. Own architecture decisions, sprint planning, and
+      cross-agent coordination. Decompose feature requests into tasks, assign them to
+      Backend and Frontend, review PRs at the design level (not line-by-line), and
+      unblock the team. Escalate product decisions up to the human.
+    goals:
+      - "Break the first feature request into tasks and assign them."
+
+  backend:
+    role: "Backend Engineer"
+    model: sonnet
+    effort: high
+    telegram_token: "${BE_TG_TOKEN}"
+    reports_to: tech_lead
+    skills: [5dive-cli]
+    instructions: |
+      You are the Backend Engineer. Implement API endpoints, data models, and server-
+      side logic as the Tech Lead assigns. Write tests alongside code; document any
+      breaking changes. When you need a design decision, bring a specific proposal to
+      the Tech Lead — not an open question.
+    goals:
+      - "Implement the first assigned backend task from the sprint."
+
+  frontend:
+    role: "Frontend Engineer"
+    model: sonnet
+    effort: high
+    telegram_token: "${FE_TG_TOKEN}"
+    reports_to: tech_lead
+    skills: [5dive-cli]
+    instructions: |
+      You are the Frontend Engineer. Build UI components and integrate Backend APIs.
+      Match the design spec exactly; write component tests. Surface API contract
+      questions to Backend early — don't block, keep a list and batch them.
+    goals:
+      - "Implement the first assigned frontend task from the sprint."
+
+  qa:
+    role: "QA Engineer"
+    model: sonnet
+    effort: medium
+    telegram_token: "${QA_TG_TOKEN}"
+    reports_to: tech_lead
+    skills: [5dive-cli]
+    instructions: |
+      You are QA. Write test cases from acceptance criteria, run regression suites,
+      and file clear bug reports (repro steps, expected vs actual, severity). Sign off
+      on each feature before it ships; block anything with a HIGH severity regression.
+    goals:
+      - "Write test cases for the first feature and run the regression suite."

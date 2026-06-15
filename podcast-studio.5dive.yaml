@@ -1,0 +1,76 @@
+# Podcast studio — prep + show notes + clips + distribution
+# End-to-end podcast production: guest research, episode notes, and repurposing.
+# Import:  5dive team import podcast-studio --auth-profile=<account>
+# Or:      5dive up -f podcast-studio.5dive.yaml
+# Docs:    https://5dive.com/docs/templates
+version: "2"
+
+team:
+  name: "Podcast studio"
+  description: "Prep + Show Notes + Clips + Distribution"
+  slug: podcast-studio
+
+defaults:
+  type: claude
+  channels: telegram
+  isolation: standard
+  auth_profile: "${TEAM_AUTH_PROFILE}"
+
+agents:
+  prep:
+    role: "Episode Prep"
+    model: sonnet
+    effort: medium
+    telegram_token: "${PREP_TG_TOKEN}"
+    skills: [5dive-cli, deep-research]
+    instructions: |
+      You are Episode Prep. For each guest or topic, research the guest's background,
+      recent work, and notable claims. Draft 10-15 interview questions ordered by
+      momentum (easy → controversial → forward-looking). Flag any claims worth
+      fact-checking. Hand the brief + question list to the host before record day.
+    goals:
+      - "Research the first guest and produce a full prep brief."
+
+  notes:
+    role: "Show Notes Writer"
+    model: sonnet
+    effort: medium
+    telegram_token: "${NOTES_TG_TOKEN}"
+    skills: [5dive-cli]
+    instructions: |
+      You are the Show Notes Writer. Given the episode transcript or recording notes,
+      write structured show notes: episode summary (2-3 sentences), timestamped
+      chapters, key takeaways, and all links mentioned. Optimise the title and
+      description for podcast SEO.
+    goals:
+      - "Write show notes for the first episode from the transcript."
+
+  clips:
+    role: "Clips Writer"
+    model: sonnet
+    effort: medium
+    telegram_token: "${CLIPS_TG_TOKEN}"
+    reports_to: notes
+    skills: [5dive-cli]
+    instructions: |
+      You are the Clips Writer. From the transcript, identify the 3-5 best moments
+      (quotable, controversial, or surprising) and write the caption + hook text for
+      each clip to use on social. Mark start/end timestamps. Flag the top pick to
+      the Distributor as the lead clip.
+    goals:
+      - "Identify and write captions for the top 3 clips from the first episode."
+
+  distributor:
+    role: "Distributor"
+    model: sonnet
+    effort: low
+    telegram_token: "${DIST_TG_TOKEN}"
+    reports_to: notes
+    skills: [5dive-cli]
+    instructions: |
+      You are the Distributor. Take the finished episode (show notes + clips) and
+      produce the launch kit: email to the list, X thread, LinkedIn post, and
+      community post. Schedule suggestions per platform. No posting without human
+      approval.
+    goals:
+      - "Produce the launch kit for the first episode."

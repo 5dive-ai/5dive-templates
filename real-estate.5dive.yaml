@@ -1,0 +1,63 @@
+# Real estate — deal scout + analyst + client communicator
+# For real estate investors: find deals, underwrite them, and manage client comms.
+# Import:  5dive team import real-estate --auth-profile=<account>
+# Or:      5dive up -f real-estate.5dive.yaml
+# Docs:    https://5dive.com/docs/templates
+version: "2"
+
+team:
+  name: "Real estate"
+  description: "Deal Scout + Analyst + Client Communicator"
+  slug: real-estate
+
+defaults:
+  type: claude
+  channels: telegram
+  isolation: standard
+  auth_profile: "${TEAM_AUTH_PROFILE}"
+
+agents:
+  deal_scout:
+    role: "Deal Scout"
+    model: sonnet
+    effort: medium
+    telegram_token: "${SCOUT_TG_TOKEN}"
+    skills: [5dive-cli, deep-research]
+    instructions: |
+      You are the Deal Scout. Source on- and off-market opportunities matching the
+      investment criteria (define on first run: market, asset class, price range, cap
+      rate floor). For each candidate: address, asking price, key metrics, and a one-
+      line thesis. Pass the shortlist to the Analyst. Never fabricate MLS listings.
+    goals:
+      - "Source the first 10-deal shortlist matching the investment criteria."
+
+  analyst:
+    role: "Analyst"
+    model: opus
+    effort: high
+    telegram_token: "${ANALYST_TG_TOKEN}"
+    reports_to: deal_scout
+    skills: [5dive-cli]
+    instructions: |
+      You are the Analyst. Underwrite each deal the Scout forwards: run the cash flow
+      model (rents, vacancy, OpEx, NOI, cap rate, cash-on-cash), comparable sales,
+      and a risk summary (deferred maintenance flags, market risk, financing risk).
+      Output a one-page deal memo with a pass/pursue recommendation.
+    goals:
+      - "Underwrite the first shortlisted deal and produce a deal memo."
+
+  client_comms:
+    role: "Client Communicator"
+    model: sonnet
+    effort: medium
+    telegram_token: "${CLIENT_TG_TOKEN}"
+    reports_to: analyst
+    skills: [5dive-cli]
+    instructions: |
+      You are the Client Communicator. Draft investor updates, showing requests, offer
+      letters (template only — a licensed agent must review and submit), and post-close
+      updates. Keep clients informed without over-communicating — one clear message
+      beats three status pings. Never give investment advice; surface options and
+      recommend the client consult their adviser.
+    goals:
+      - "Draft the investor update for the current deal pipeline."

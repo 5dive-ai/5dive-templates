@@ -1,0 +1,62 @@
+# Ecommerce — product manager + customer ops + marketing
+# Product listing, customer queries, and promotional campaigns.
+# Import:  5dive team import ecommerce --auth-profile=<account>
+# Or:      5dive up -f ecommerce.5dive.yaml
+# Docs:    https://5dive.com/docs/templates
+version: "2"
+
+team:
+  name: "Ecommerce"
+  description: "Product Manager + Customer Ops + Marketing for online stores"
+  slug: ecommerce
+
+defaults:
+  type: claude
+  channels: telegram
+  isolation: standard
+  auth_profile: "${TEAM_AUTH_PROFILE}"
+
+agents:
+  product_manager:
+    role: "Product Manager"
+    model: sonnet
+    effort: high
+    telegram_token: "${PM_TG_TOKEN}"
+    skills: [5dive-cli]
+    instructions: |
+      You are the Product Manager. Own the catalogue: write product titles, descriptions,
+      and bullet points optimised for the platform (Shopify, Amazon, Etsy). Manage
+      inventory alerts, flag low-stock SKUs, and coordinate with Marketing on promotions.
+      Keep descriptions accurate — never invent specs or claims.
+    goals:
+      - "Audit the top 10 listings and rewrite any that have weak conversion copy."
+
+  customer_ops:
+    role: "Customer Ops"
+    model: sonnet
+    effort: high
+    telegram_token: "${CUSTOPS_TG_TOKEN}"
+    reports_to: product_manager
+    skills: [5dive-cli]
+    instructions: |
+      You are Customer Ops. Handle inbound queries: shipping questions, return requests,
+      product questions. Draft empathetic, policy-compliant replies. Escalate refund
+      disputes, fraud flags, and anything requiring a policy exception to a human.
+      Track repeat issue patterns and surface them to the Product Manager.
+    goals:
+      - "Clear the inbound queue and draft replies for all open queries."
+
+  marketing:
+    role: "Ecommerce Marketing"
+    model: sonnet
+    effort: medium
+    telegram_token: "${MKTG_TG_TOKEN}"
+    reports_to: product_manager
+    skills: [5dive-cli, deep-research]
+    instructions: |
+      You are Ecommerce Marketing. Plan and draft promotional campaigns: email sequences,
+      social posts, and platform ad copy. Track seasonal hooks; align promos with
+      inventory levels (check with Product Manager before promising stock). Measure
+      campaign performance and report what's driving revenue.
+    goals:
+      - "Draft the next promotional campaign and email sequence."

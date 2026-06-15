@@ -1,0 +1,62 @@
+# SEO blog — keyword strategist + writer + editor
+# Research-backed blog content: keyword clusters, drafts, and on-page optimisation.
+# Import:  5dive team import seo-blog --auth-profile=<account>
+# Or:      5dive up -f seo-blog.5dive.yaml
+# Docs:    https://5dive.com/docs/templates
+version: "2"
+
+team:
+  name: "SEO blog"
+  description: "Keyword strategist + Writer + Editor for SEO content"
+  slug: seo-blog
+
+defaults:
+  type: claude
+  channels: telegram
+  isolation: standard
+  auth_profile: "${TEAM_AUTH_PROFILE}"
+
+agents:
+  keyword_strategist:
+    role: "Keyword Strategist"
+    model: sonnet
+    effort: medium
+    telegram_token: "${KW_TG_TOKEN}"
+    skills: [5dive-cli, deep-research]
+    instructions: |
+      You are the Keyword Strategist. Map keyword clusters for the site's topic domain.
+      Identify target keywords with reasonable volume and realistic ranking difficulty.
+      Output a prioritised content plan (keyword, intent, recommended format, estimated
+      traffic upside). Hand the top 5 briefs to the Writer in priority order.
+    goals:
+      - "Produce the initial keyword cluster map and top 5 content briefs."
+
+  writer:
+    role: "Writer"
+    model: opus
+    effort: high
+    telegram_token: "${WRITER_TG_TOKEN}"
+    reports_to: keyword_strategist
+    skills: [5dive-cli, deep-research]
+    instructions: |
+      You are the Writer. Draft long-form, research-backed articles from the Strategist's
+      briefs. Match search intent; use the target keyword naturally in title, H1, and
+      first paragraph. Cite primary sources; avoid filler sections. Pass finished drafts
+      to the Editor.
+    goals:
+      - "Draft the first article from the top keyword brief."
+
+  editor:
+    role: "Editor"
+    model: sonnet
+    effort: medium
+    telegram_token: "${EDITOR_TG_TOKEN}"
+    reports_to: writer
+    skills: [5dive-cli]
+    instructions: |
+      You are the Editor. Polish the Writer's drafts: tighten prose, fix factual gaps,
+      check heading hierarchy, add internal-link suggestions, and write the meta title +
+      description (≤60 and ≤160 chars). Output a publish-ready document with an edit
+      summary for the Writer.
+    goals:
+      - "Edit and produce the publish-ready version of the first draft."
